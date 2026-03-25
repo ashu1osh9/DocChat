@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - DocChat</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>💬 DocChat</h1>
+
+        <!-- Upload Section -->
+        <div class="card">
+            <h2>📄 Upload PDF</h2>
+            <input type="file" id="pdfFile" accept=".pdf" />
+            <button onclick="uploadPDF()">Upload & Index</button>
+            <div id="uploadMsg" style="margin-top:10px;"></div>
+        </div>
+
+        <!-- Query Section -->
+        <div class="card">
+            <h2>🤖 Ask a Question</h2>
+            <input type="text" id="question" placeholder="Ask something about your documents..." />
+            <button onclick="askQuestion()">Ask</button>
+            <div id="answer" style="margin-top:15px; white-space:pre-wrap; color:#374151;"></div>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = '/auth/login';
+
+        async function uploadPDF() {
+            const file = document.getElementById('pdfFile').files[0];
+            if (!file) return alert('Please select a PDF file');
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const res = await fetch('/rag/upload', {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` },
+                body: formData
+            });
+
+            const data = await res.json();
+            document.getElementById('uploadMsg').innerText = data.message || data.detail;
+        }
+
+        async function askQuestion() {
+            const question = document.getElementById('question').value;
+            if (!question) return alert('Please enter a question');
+
+            document.getElementById('answer').innerText = 'Thinking...';
+
+            const res = await fetch('/rag/query', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ question })
+            });
+
+            const data = await res.json();
+            document.getElementById('answer').innerText = data.answer || data.detail;
+        }
+    </script>
+</body>
+</html>

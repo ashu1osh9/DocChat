@@ -1,0 +1,8 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+venv/
+uploads/
+docchat_chroma_store/
+*.db
